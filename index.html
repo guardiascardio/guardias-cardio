@@ -89,9 +89,14 @@ input[type=text], input[type=email], input[type=password], input[type=date], sel
 .day .t { font-size: 10px; line-height: 1; margin-top: 2px; }
 .day.empty { visibility: hidden; }
 .day { position: relative; }
-.day .c { position: absolute; top: 2px; right: 2px; font-size: 9.5px; font-weight: 800; line-height: 1; padding: 2px 3px; border-radius: 4px; }
+.day .c { position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  font-size: 8.5px; font-weight: 800; line-height: 1; border-radius: 4px; }
 .day .c.P { background: var(--marcaP); color: #fff; }
-.day .c.L { background: transparent; color: var(--marcaL); border: 1.5px solid var(--marcaL); padding: 1px 2px; }
+.day .c.L { background: transparent; color: var(--marcaL); border: 1.5px solid var(--marcaL); }
+/* Calendario de bloqueos: la marca P/L va en su propia franja de arriba y el número debajo, sin solaparse */
+#cal .day { aspect-ratio: 1 / 1.36; justify-content: flex-end; padding: 0 0 5px; }
+#cal .day .n { font-size: 15px; line-height: 1; }
+#cal .day .t { min-height: 10px; margin-top: 3px; white-space: nowrap; font-size: 9px; letter-spacing: -0.2px; }
 .cobres { margin: 8px 0 0; font-size: 12.5px; }
 .cobres .c { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 4px; border-radius: 4px; margin-right: 3px; }
 .cobres .c.P { background: var(--marcaP); color: #fff; } .cobres .c.L { color: var(--marcaL); border: 1.5px solid var(--marcaL); }
