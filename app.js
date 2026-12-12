@@ -545,7 +545,7 @@
     $('estInfo').textContent = 'Meses incluidos: ' + e.meses.map(function (m) { return MESES[m - 1].slice(0, 3); }).join(', ') + '.' + (e.sinCubrir ? ' Días sin cubrir: ' + e.sinCubrir + '.' : '');
     var v = $('estVista').value, cols;
     t.classList.toggle('completa', v === 'completa'); $('estLeyenda').classList.toggle('hidden', v !== 'completa');
-    $('estNota').textContent = v === 'completa' ? 'Número grande: guardias hechas. Debajo: saldo frente a lo que le toca hasta la fecha (+ = ha hecho de más, − = de menos). Las fijas ya están incluidas en las demás columnas.'
+    $('estNota').textContent = v === 'completa' ? 'Número grande: guardias hechas. Debajo: saldo frente a lo que le toca hasta la fecha (+ = ha hecho de más, − = de menos). Las guardias fijas (Navidad, puentes, San Juan, agosto…) cuentan igual que las demás; 24, 25 y 31 dic, 1 y 6 ene no cuentan.'
       : 'Hechas / esperado hasta la fecha (cuota del año). Saldo: rojo = ha hecho de más, azul = de menos.';
     if (v === 'completa') { pintarEstCompleta(e, t); return; }
     if (v === 'tipo') cols = [['Localizada', 'Localizadas'], ['Presencia', 'Presencia']];
@@ -554,7 +554,7 @@
     else cols = null;
     var h = el('tr'); h.appendChild(el('th', '', 'Adjunto'));
     if (cols) cols.forEach(function (c) { h.appendChild(el('th', 'num', c[1])); h.appendChild(el('th', 'num', 'Saldo')); });
-    else { h.appendChild(el('th', 'num', 'Fines de semana')); h.appendChild(el('th', 'num', 'De ellas, fijas')); }
+    else h.appendChild(el('th', 'num', 'Fines de semana'));
     t.appendChild(h);
     e.filas.forEach(function (f) {
       var tr = el('tr'); tr.appendChild(el('td', '', nombreCorto(f.nombre)));
@@ -564,7 +564,7 @@
         var s = Math.round((x.hechas - x.esperado) * 10) / 10;
         tr.appendChild(el('td', 'num ' + (s >= 1 ? 'mas' : s <= -1 ? 'menos' : ''), (s > 0 ? '+' : '') + red(s)));
       });
-      else { tr.appendChild(el('td', 'num', String(f.findes))); tr.appendChild(el('td', 'num', String(f.fijas))); }
+      else tr.appendChild(el('td', 'num', String(f.findes)));
       t.appendChild(tr);
     });
   }
@@ -592,16 +592,16 @@
       return td;
     }
     var h = el('tr'); h.appendChild(el('th', '', 'Adjunto'));
-    cols.forEach(function (c) { h.appendChild(el('th', '', c[1])); }); h.appendChild(el('th', '', 'Fijas'));
+    cols.forEach(function (c) { h.appendChild(el('th', '', c[1])); });
     t.appendChild(h);
     e.filas.forEach(function (f) {
       var tr = el('tr'); tr.appendChild(el('td', '', nombreCorto(f.nombre)));
       cols.forEach(function (c) { tr.appendChild(celda(val(f, c[0]), true)); });
-      tr.appendChild(el('td', '', String(f.fijas))); t.appendChild(tr);
+      t.appendChild(tr);
     });
     var tr = el('tr', 'tot'); tr.appendChild(el('td', '', 'TOTAL'));
     cols.forEach(function (c) { var x = suma(e.filas.map(function (f) { return val(f, c[0]); })); tr.appendChild(el('td', '', String(x.hechas))); });
-    tr.appendChild(el('td', '', String(e.filas.reduce(function (a, f) { return a + f.fijas; }, 0)))); t.appendChild(tr);
+    t.appendChild(tr);
   }
   function sumaC(f, dia) { var a = f.c[dia + ' Localizada'], b = f.c[dia + ' Presencia'];
     return { hechas: a.hechas + b.hechas, esperado: a.esperado + b.esperado, cuota: a.cuota + b.cuota }; }
