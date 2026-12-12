@@ -1,0 +1,20 @@
+/* Guardias Cardio: guarda la página para que abra rápido. Los datos siempre se piden a la hoja (nunca se guardan aquí). */
+var VERSION = 'guardias-v5';
+var PAGINA = ['./', 'app.js', 'config.js', 'manifest.webmanifest', 'icono-192.png'];
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(PAGINA); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (e) {
+  var u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;   // hoja y Google: directo a internet
+  // Primero internet (para tener siempre la última versión); sin conexión, la copia guardada.
+  e.respondWith(fetch(e.request).then(function (r) {
+    if (r.ok) { var copia = r.clone(); caches.open(VERSION).then(function (c) { c.put(e.request, copia); }); }
+    return r;
+  }).catch(function () { return caches.match(e.request).then(function (r) { return r || caches.match('./'); }); }));
+});
