@@ -596,6 +596,12 @@
   });
 
   /* ---------- Mis guardias ---------- */
+  /** «Alba (R. mayor)», «Xavi (R. menor)» o «Sin residente». */
+  function resiTxt(g) {
+    if (!g.residente) return '';
+    var t = { 'Residente mayor': 'R. mayor', 'Residente menor': 'R. menor' }[g.residente];
+    return g.resiNombre && t ? g.resiNombre + ' (' + t + ')' : g.residente;
+  }
   function nombreCorto(n) { var p = n.split(','); return ((p[1] || '').trim() + ' ' + p[0].trim().split(' ')[0]).trim(); }
   function filaGuardia(g, conNombre) {
     var li = el('li', g.mia && conNombre ? 'mia' : '');
@@ -604,7 +610,7 @@
     var linea = el('span', '', fLarga(g.fecha) + (conNombre ? ' · ' + (g.nombre === 'SIN CUBRIR' ? 'SIN CUBRIR' : nombreCorto(g.nombre)) : ''));
     if (g.mia && conNombre) linea.style.fontWeight = '700';
     izq.appendChild(linea);
-    var det = [g.residente, g.fija ? 'guardia fija' + (g.motivo ? ' (' + g.motivo + ')' : '') : '', g.borrador ? 'borrador' : ''].filter(Boolean).join(' · ');
+    var det = [resiTxt(g), g.fija ? 'guardia fija' + (g.motivo ? ' (' + g.motivo + ')' : '') : '', g.borrador ? 'borrador' : ''].filter(Boolean).join(' · ');
     if (det) { var dd = el('div', 'muted', det); dd.style.fontSize = '13px'; izq.appendChild(dd); }
     li.appendChild(izq);
     var clase = g.tipo === 'Presencia' ? 'pill warn' : g.tipo === 'Localizada' ? 'pill ok' : 'pill';
@@ -659,9 +665,9 @@
       var b = el('button', cls); b.type = 'button';
       b.appendChild(el('span', 'n', String(dn)));
       b.appendChild(el('span', 'q', g ? nombrePila(g.nombre) : ''));
-      if (g && g.residente) b.appendChild(el('span', 'r', RES[g.residente] || ''));
+      if (g && g.residente) b.appendChild(el('span', 'r', g.resiNombre || RES[g.residente] || ''));
       var det = g ? fLarga(f) + ': ' + (g.nombre === 'SIN CUBRIR' ? 'sin cubrir' : g.nombre.split(',').reverse().join(' ').trim()) + ' · ' + (g.tipo || 'sin tipo').toLowerCase() +
-        (g.residente ? ' · ' + g.residente.toLowerCase() : '') + (g.fija ? ' · guardia fija' + (g.motivo ? ' (' + g.motivo + ')' : '') : '') + (g.borrador ? ' · borrador' : '') + (g.cambio ? ' · cambio entre compañeros' : '')
+        (g.residente ? ' · ' + resiTxt(g) : '') + (g.fija ? ' · guardia fija' + (g.motivo ? ' (' + g.motivo + ')' : '') : '') + (g.borrador ? ' · borrador' : '') + (g.cambio ? ' · cambio entre compañeros' : '')
         : fLarga(f) + ': todavía sin publicar.';
       b.setAttribute('aria-label', det);
       (function (txt) { b.onclick = function () { toast(txt); }; })(det);
