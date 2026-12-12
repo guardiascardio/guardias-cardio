@@ -121,7 +121,11 @@
     $('who').textContent = base.nombre.split(',').reverse().join(' ').trim();
     $('ctaCorreo').textContent = base.correo;
     $('tabRes').classList.toggle('hidden', !base.admin);
-    $('tabEst').classList.toggle('hidden', !base.admin);
+    // Estadística: todos la ven (solo lo publicado); borrador, días conflictivos y saldo final, solo administradores (12/12/2026).
+    $('tabEst').classList.remove('hidden');
+    ['estModo', 'confCard', 'saldoCard'].forEach(function (id) { $(id).classList.toggle('hidden', !base.admin); });
+    $('estTodos').classList.toggle('hidden', !!base.admin);
+    if (!base.admin) S.estModo = 'publicado';
     $('comoBox').classList.toggle('hidden', !base.admin);
     if (base.admin && !S.adjs) cargarAdjuntos();
     if (base.admin) cargarConflictos();
@@ -520,7 +524,7 @@
     if (S.tab === 'mis') cargarMis();
   });
 
-  /* ---------- Estadística (solo administrador) ---------- */
+  /* ---------- Estadística (todos: lo publicado; administradores: también el borrador) ---------- */
   $('estModo').addEventListener('click', function (ev) {
     var b = ev.target.closest('.tab'); if (!b) return;
     S.estModo = b.getAttribute('data-m');
@@ -531,7 +535,7 @@
   $('btnEst').addEventListener('click', cargarEst);
   function cargarEst() {
     $('estInfo').textContent = 'Calculando…'; $('estTabla').innerHTML = '';
-    api('admin_estadistica', S.estModo).then(function (e) { S.est = e; pintarEst(); })
+    (S.base && S.base.admin ? api('admin_estadistica', S.estModo) : api('estadistica')).then(function (e) { S.est = e; pintarEst(); })
       .catch(function (e) { $('estInfo').textContent = ''; toast(e.message); });
   }
   function pintarEst() {
@@ -540,6 +544,10 @@
     if (!e.meses.length) { $('estInfo').textContent = e.modo === 'publicado' ? 'Todavía no hay ningún mes publicado.' : 'Todavía no se ha generado el borrador.'; return; }
     $('estInfo').textContent = 'Meses incluidos: ' + e.meses.map(function (m) { return MESES[m - 1].slice(0, 3); }).join(', ') + '.' + (e.sinCubrir ? ' Días sin cubrir: ' + e.sinCubrir + '.' : '');
     var v = $('estVista').value, cols;
+    t.classList.toggle('completa', v === 'completa'); $('estLeyenda').classList.toggle('hidden', v !== 'completa');
+    $('estNota').textContent = v === 'completa' ? 'Número grande: guardias hechas. Debajo: saldo frente a lo que le toca hasta la fecha (+ = ha hecho de más, − = de menos). Las fijas ya están incluidas en las demás columnas.'
+      : 'Hechas / esperado hasta la fecha (cuota del año). Saldo: rojo = ha hecho de más, azul = de menos.';
+    if (v === 'completa') { pintarEstCompleta(e, t); return; }
     if (v === 'tipo') cols = [['Localizada', 'Localizadas'], ['Presencia', 'Presencia']];
     else if (v === 'vsd') cols = [['Viernes', 'Viernes'], ['Sábado', 'Sábados'], ['Domingo', 'Domingos']];
     else if (v === 'vsdtipo') cols = [['Presencia', 'V-S-D/F presencia'], ['Localizada', 'V-S-D/F localizada']];
@@ -559,6 +567,41 @@
       else { tr.appendChild(el('td', 'num', String(f.findes))); tr.appendChild(el('td', 'num', String(f.fijas))); }
       t.appendChild(tr);
     });
+  }
+  /** Tabla como la hoja «Recuentos» del Excel: P, L, total, 8 casillas, grupos V-S-D/F y fijas, cada casilla con su saldo y color. */
+  function pintarEstCompleta(e, t) {
+    var cols = [['P', 'Presencia'], ['L', 'Localizada'], ['T', 'Total'],
+      ['LJ Presencia', 'L-J P'], ['LJ Localizada', 'L-J L'], ['Viernes Presencia', 'V P'], ['Viernes Localizada', 'V L'],
+      ['Sábado Presencia', 'S P'], ['Sábado Localizada', 'S L'], ['Domingo Presencia', 'D/F P'], ['Domingo Localizada', 'D/F L'],
+      ['VSD Presencia', 'V-S-D/F P'], ['VSD Localizada', 'V-S-D/F L']];
+    function val(f, k) {
+      if (k === 'P') return f.c.Presencia; if (k === 'L') return f.c.Localizada;
+      if (k === 'T') return suma([f.c.Presencia, f.c.Localizada]);
+      var tipo = k.split(' ')[1];
+      if (k.indexOf('VSD') === 0) return sumaT(f, tipo);
+      if (k.indexOf('LJ') === 0) { var g = sumaT(f, tipo), x = f.c[tipo];   // lunes-jueves = total del tipo − V-S-D/F
+        return { hechas: x.hechas - g.hechas, esperado: x.esperado - g.esperado, cuota: x.cuota - g.cuota }; }
+      return f.c[k];
+    }
+    function suma(l) { return l.reduce(function (o, x) { return { hechas: o.hechas + x.hechas, esperado: o.esperado + x.esperado, cuota: o.cuota + x.cuota }; }, { hechas: 0, esperado: 0, cuota: 0 }); }
+    function celda(x, conColor) {
+      var s = Math.round((x.hechas - x.esperado) * 10) / 10, a = Math.abs(s);
+      var td = el('td', !conColor ? '' : a <= 0.5 ? 's-ok' : a > 1 ? 's-fuera' : s > 0 ? 's-mas' : 's-menos');
+      td.appendChild(el('b', '', String(x.hechas))); td.appendChild(el('small', '', (s > 0 ? '+' : s < 0 ? '−' : '±') + red(a)));
+      td.title = 'Hechas ' + x.hechas + ' · le tocan ' + red(x.esperado) + ' hasta la fecha · ' + red(x.cuota) + ' en el año';
+      return td;
+    }
+    var h = el('tr'); h.appendChild(el('th', '', 'Adjunto'));
+    cols.forEach(function (c) { h.appendChild(el('th', '', c[1])); }); h.appendChild(el('th', '', 'Fijas'));
+    t.appendChild(h);
+    e.filas.forEach(function (f) {
+      var tr = el('tr'); tr.appendChild(el('td', '', nombreCorto(f.nombre)));
+      cols.forEach(function (c) { tr.appendChild(celda(val(f, c[0]), true)); });
+      tr.appendChild(el('td', '', String(f.fijas))); t.appendChild(tr);
+    });
+    var tr = el('tr', 'tot'); tr.appendChild(el('td', '', 'TOTAL'));
+    cols.forEach(function (c) { var x = suma(e.filas.map(function (f) { return val(f, c[0]); })); tr.appendChild(el('td', '', String(x.hechas))); });
+    tr.appendChild(el('td', '', String(e.filas.reduce(function (a, f) { return a + f.fijas; }, 0)))); t.appendChild(tr);
   }
   function sumaC(f, dia) { var a = f.c[dia + ' Localizada'], b = f.c[dia + ' Presencia'];
     return { hechas: a.hechas + b.hechas, esperado: a.esperado + b.esperado, cuota: a.cuota + b.cuota }; }

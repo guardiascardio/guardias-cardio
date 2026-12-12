@@ -48,7 +48,7 @@
 html, body { margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.4 "Nunito", "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 button, input, select { font: inherit; color: inherit; }
-.wrap { max-width: 560px; margin: 0 auto; padding: 12px 16px 96px; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 12px 16px 150px; }
 header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); color: var(--ink); border-bottom: 1px solid var(--line); }
 header.top .ico { width: 38px; height: 38px; border-radius: 11px; background: #fff; padding: 3px; object-fit: contain; flex: none; box-shadow: var(--sombra); }
 header.top .wrap { padding: 12px 16px; display: flex; align-items: center; gap: 8px; }
@@ -80,6 +80,21 @@ input[type=text], input[type=email], input[type=password], input[type=date], sel
 .aviso-admin { margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--duro-bg); color: var(--duro); font-size: 14px; font-weight: 600; }
 #estTabla td, #estTabla th { white-space: nowrap; font-size: 13px; padding: 6px 4px; }
 #estTabla td.mas { color: var(--duro); font-weight: 700; } #estTabla td.menos { color: var(--aus-ink); font-weight: 700; }
+/* Recuento completo (12/12/2026): hechas + saldo en cada casilla, con color según el saldo */
+#estTabla.completa td, #estTabla.completa th { padding: 5px 6px; text-align: center; border-bottom: 1px solid var(--line); }
+#estTabla.completa td:first-child, #estTabla.completa th:first-child { text-align: left; position: sticky; left: 0; background: var(--card); z-index: 1; }
+#estTabla.completa th { font-size: 12px; line-height: 1.2; white-space: normal; min-width: 46px; }
+#estTabla.completa td b { display: block; font-size: 14px; }
+#estTabla.completa td small { display: block; font-size: 11px; opacity: .9; }
+#estTabla.completa tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); }
+.s-ok { background: #dcebdc; color: #23513b; } .s-mas { background: #f6e3bd; color: #7a4a08; }
+.s-menos { background: #dbe9f0; color: #255a73; } .s-fuera { background: #f3cfc4; color: #8e2a17; }
+@media (prefers-color-scheme: dark) {
+  .s-ok { background: #1f3a2a; color: #9fdcb4; } .s-mas { background: #3d3016; color: #f0c977; }
+  .s-menos { background: #1c313b; color: #9ccbe0; } .s-fuera { background: #4a2419; color: #f6a58f; }
+}
+.leyenda-s { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
+.leyenda-s span { padding: 3px 8px; border-radius: 999px; }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .dow { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; }
 .day { aspect-ratio: 1 / 1.05; border-radius: 12px; border: 1px solid var(--line); background: var(--card);
@@ -145,11 +160,11 @@ input[type=text], input[type=email], input[type=password], input[type=date], sel
 .list .grow { flex: 1; min-width: 0; }
 .badge { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: 700; background: var(--blando-bg); color: var(--blando); flex: none; }
-.savebar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: none; z-index: 6; }
+.savebar { position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line);
+  padding: 10px 16px; display: none; z-index: 6; box-shadow: 0 -4px 14px rgba(90,70,30,.08); }
 .savebar .in { max-width: 560px; margin: 0 auto; display: flex; gap: 8px; align-items: center; }
 .savebar .in span { flex: 1; font-size: 14px; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; background: var(--ink); color: var(--card);
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(140px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--card);
   padding: 10px 14px; border-radius: 10px; font-size: 14px; max-width: calc(100% - 32px); z-index: 9; display: none; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 8px 4px; border-top: 1px solid var(--line); vertical-align: top; }
@@ -159,6 +174,17 @@ td.num, th.num { text-align: center; }
 .row > * { flex: 1; }
 .hidden { display: none !important; }
 .spin { text-align: center; padding: 40px 0; color: var(--muted); }
+/* Barra inferior de apartados (con iconos), 12/12/2026 */
+#tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; margin: 0; padding: 6px max(4px, calc((100% - 560px) / 2)) calc(8px + env(safe-area-inset-bottom));
+  background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -4px 14px rgba(90,70,30,.08); display: flex; gap: 0; overflow: visible; }
+#tabs.hidden { display: none !important; }
+#tabs .tab { flex: 1 1 0; min-width: 0; border: 0; background: none; border-radius: 12px; padding: 4px 0 2px; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); -webkit-tap-highlight-color: transparent; }
+#tabs .tab span { white-space: nowrap; letter-spacing: -0.2px; }
+#tabs .tab svg { width: 48px; height: 28px; padding: 3px 12px; box-sizing: border-box; border-radius: 999px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#tabs .tab[aria-selected=true] { background: none; color: var(--brand); }
+#tabs .tab[aria-selected=true] svg { background: var(--ok-bg); }
 .logoEnt { display: block; width: 100%; max-width: 300px; margin: 6px auto 14px; border-radius: 18px; background: #fff; padding: 10px 12px; }
 .ecg { display: block; width: 100%; height: 30px; margin: 4px 0 6px; }
 </style>
@@ -219,13 +245,13 @@ td.num, th.num { text-align: center; }
     </div>
 
     <div class="tabs" role="tablist" id="tabs">
-      <button class="tab" role="tab" data-t="cal" aria-selected="true">Bloqueos</button>
-      <button class="tab" role="tab" data-t="aus" aria-selected="false">Ausencias</button>
-      <button class="tab" role="tab" data-t="mis" aria-selected="false">Mis guardias</button>
-      <button class="tab" role="tab" data-t="ent" aria-selected="false">Entregar</button>
-      <button class="tab hidden" role="tab" data-t="res" aria-selected="false" id="tabRes">Resumen</button>
-      <button class="tab hidden" role="tab" data-t="est" aria-selected="false" id="tabEst">Estadística</button>
-      <button class="tab" role="tab" data-t="cta" aria-selected="false">Mi cuenta</button>
+      <button class="tab" role="tab" data-t="cal" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/><path d="M9.5 13.5l5 4M14.5 13.5l-5 4"/></svg><span>Bloqueos</span></button>
+      <button class="tab" role="tab" data-t="aus" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/></svg><span>Ausencias</span></button>
+      <button class="tab" role="tab" data-t="mis" aria-selected="false" aria-label="Mis guardias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span>Guardias</span></button>
+      <button class="tab" role="tab" data-t="ent" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Entregar</span></button>
+      <button class="tab hidden" role="tab" data-t="res" aria-selected="false" id="tabRes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg><span>Resumen</span></button>
+      <button class="tab hidden" role="tab" data-t="est" aria-selected="false" id="tabEst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Estadística</span></button>
+      <button class="tab" role="tab" data-t="cta" aria-selected="false" aria-label="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Cuenta</span></button>
     </div>
 
     <!-- Mis guardias -->
@@ -344,12 +370,14 @@ td.num, th.num { text-align: center; }
     <div id="pEst" class="hidden">
       <div class="card">
         <div class="estado"><h2 style="margin:0">Estadística del reparto</h2><button class="btn small" id="btnEst">Actualizar</button></div>
+        <p class="muted hidden" id="estTodos" style="margin:6px 0 0">Lo publicado de todo el servicio. Los meses aparecen cuando se publican.</p>
         <div class="tabs" id="estModo" style="margin-top:10px">
           <button class="tab" data-m="publicado" aria-selected="true">Solo lo publicado</button>
           <button class="tab" data-m="borrador" aria-selected="false">Borrador completo</button>
         </div>
         <label for="estVista">Qué ver</label>
         <select id="estVista">
+          <option value="completa">Recuento completo (todas las categorías)</option>
           <option value="tipo">Localizadas y presencia</option>
           <option value="vsd">Viernes, sábados y domingos</option>
           <option value="vsdtipo">V-S-D/festivo de presencia y localizadas</option>
@@ -357,14 +385,15 @@ td.num, th.num { text-align: center; }
         </select>
         <p class="muted" id="estInfo"></p>
         <div style="overflow-x:auto"><table id="estTabla"></table></div>
-        <p class="muted">Hechas / esperado hasta la fecha (cuota del año). Saldo: rojo = ha hecho de más, azul = de menos.</p>
+        <div class="leyenda-s hidden" id="estLeyenda"><span class="s-ok">Saldo entre −0,5 y +0,5</span><span class="s-mas">+0,5 a +1 (algo de más)</span><span class="s-menos">−0,5 a −1 (algo de menos)</span><span class="s-fuera">más de 1 de diferencia</span></div>
+        <p class="muted" id="estNota">Hechas / esperado hasta la fecha (cuota del año). Saldo: rojo = ha hecho de más, azul = de menos.</p>
       </div>
-      <div class="card">
+      <div class="card" id="confCard">
         <div class="estado"><h2 style="margin:0">Días conflictivos</h2><button class="btn small" id="btnConf">Actualizar</button></div>
         <p class="muted" style="margin:6px 0">Días en que nadie está disponible. Pide en el grupo que alguno de los que lo han bloqueado lo cambie. Si nadie lo cambia, al generar el reparto se sortea entre ellos (queda en el acta).</p>
         <ul class="list" id="confLista"></ul>
       </div>
-      <div class="card">
+      <div class="card" id="saldoCard">
         <h2>Saldo para el año siguiente</h2>
         <p class="muted" style="margin-top:0">Guarda el saldo final (con lo publicado) en la pestaña «Saldo final 2027» de la hoja. Hazlo cuando el año esté publicado entero.</p>
         <button class="btn block" id="btnSaldo">Guardar saldo final del año</button>

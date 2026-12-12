@@ -1,5 +1,5 @@
 /* Guardias Cardio: guarda la página para que abra rápido. Los datos siempre se piden a la hoja (nunca se guardan aquí). */
-var VERSION = 'guardias-v8';
+var VERSION = 'guardias-v11';
 var PAGINA = ['./', 'app.js', 'config.js', 'manifest.webmanifest', 'icono-192.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(PAGINA); }).then(function () { return self.skipWaiting(); }));
